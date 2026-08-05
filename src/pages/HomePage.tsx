@@ -8,6 +8,8 @@ function HomePage(){
 const [films, setFilms] = useState<Film[]>([]);
 const [searchTerm, setSearchTerm] = useState("");
 const [selectedDirector, setSelectedDirector] = useState("");
+const [sortOption, setSortOption] = useState("title");
+
 
 const directors = Array.from(
     new Set(
@@ -19,6 +21,10 @@ const filteredFilms = films.filter((film) => {
     const matchesSearch = film.title.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesDirector = (selectedDirector === "") || (film.director === selectedDirector);
     return matchesSearch && matchesDirector;
+});
+
+const sortedFilms = filteredFilms.sort((filmA, filmB) => {
+
 });
 
 useEffect(() => {
@@ -50,6 +56,18 @@ return (
                     <option key ={director} value={director}>{director}</option>
                 ))
             }
+        </select>
+            
+        <select
+            value={sortOption}
+            onChange={(event) => {
+                setSortOption(event.target.value);
+            }}>
+                <option value="title">Default</option>
+                <option value="title-asc">Title (A-Z)</option>
+                <option value="title-desc">Title (Z-A)</option>
+                <option value="rating-asc">Rating (Low to High)</option>
+                <option value="rating-desc">Rating (High to Low)</option>
         </select>
         <MovieGrid films={filteredFilms} />
     </div>  
