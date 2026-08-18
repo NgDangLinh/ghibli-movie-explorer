@@ -1,7 +1,7 @@
 import type { Film } from "../types/film";
 import { useNavigate } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
-import { getFilmById } from "../services/ghibliApi";
+import FavoriteButton from "./FavoriteButton";
 
 interface MovieCardProps {
     film:Film;
@@ -9,34 +9,46 @@ interface MovieCardProps {
     setFavorites: Dispatch<SetStateAction<string[]>>;
 }
 
-function MovieCard({ film, favorites, setFavorites }: MovieCardProps) {
+function MovieCard({
+    film,
+    favorites,
+    setFavorites
+}: MovieCardProps) {
     const navigate = useNavigate();
-    const isFavorite = favorites.includes(film.id);
+
     return (
-        <div onClick={() => {
-            navigate(`/movies/${film.id}`);
-        }
-        }>
-            
-            <h2>{film.title}</h2>
-            <h2> Director: {film.director}</h2>
-            <h2>Score: {film.rt_score}</h2>
-            <button
-            onClick={(event) => {
-                event.stopPropagation();
-                if (isFavorite){
-                    setFavorites(favorites.filter((id) => {
-                        return id !== film.id;
-                    })
-                );
-                } else {
-                    setFavorites([...favorites, film.id ])
-                }
+        <article
+            className="movie-card"
+            onClick={() => {
+                navigate(`/movies/${film.id}`);
             }}
-            >
-                {isFavorite ? "❤️ Remove Favorite" : "🤍 Favorite"}
-            </button>
-        </div>
+        >
+            <img
+                className="movie-card-image"
+                src={film.image}
+                alt={film.title}
+            />
+
+            <div className="movie-card-content">
+                <h2>{film.title}</h2>
+
+                <p className="movie-director">
+                    {film.director}
+                </p>
+
+                <div className="movie-rating">
+                    <span>⭐</span>
+                    <strong>{film.rt_score}</strong>
+                    <span>/ 100</span>
+                </div>
+
+                <FavoriteButton
+                    filmId={film.id}
+                    favorites={favorites}
+                    setFavorites={setFavorites}
+                />
+            </div>
+        </article>
     );
 }
 

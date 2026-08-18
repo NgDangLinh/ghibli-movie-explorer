@@ -2,6 +2,12 @@ import { useMemo, useState } from "react";
 import MovieGrid from "../components/MovieGrid";
 import type { Dispatch, SetStateAction } from "react";
 import useFilms from "../hooks/useFilms";
+import Loading from "../components/Loading";
+import ErrorMessage from "../components/ErrorMessage";
+import EmptyState from "../components/EmptyState";
+import { filterFilms } from "../utils/filterFilms";
+import { sortFilms } from "../utils/sortFilms";
+import SearchControls from "../components/SearchControls";
 
 interface HomePageProps {
     favorites: string[];
@@ -24,93 +30,37 @@ const directors = useMemo(() => {
     );
 }, [films]);
 
-const filteredFilms = useMemo(() => {
-    return films.filter((film) => {
-        const matchesSearch = film.title
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase());
-
-        const matchesDirector =
-            selectedDirector === "" ||
-            film.director === selectedDirector;
-
-        return matchesSearch && matchesDirector;
-    });
-}, [films, searchTerm, selectedDirector]);
+const filteredFilms = filterFilms(
+    films,
+    searchTerm,
+    selectedDirector
+);
 
 const sortedFilms = useMemo(() => {
-    const result = [...filteredFilms];
-
-    if (sortOption === "title-asc") {
-        result.sort((filmA, filmB) => {
-            return filmA.title.localeCompare(filmB.title);
-        });
-    }
-
-    if (sortOption === "title-desc") {
-        result.sort((filmA, filmB) => {
-            return filmB.title.localeCompare(filmA.title);
-        });
-    }
-
-    if (sortOption === "rating-asc") {
-        result.sort((filmA, filmB) => {
-            return Number(filmA.rt_score) - Number(filmB.rt_score);
-        });
-    }
-
-    if (sortOption === "rating-desc") {
-        result.sort((filmA, filmB) => {
-            return Number(filmB.rt_score) - Number(filmA.rt_score);
-        });
-    }
-
-    return result;
+    return sortFilms(filteredFilms, sortOption);
 }, [filteredFilms, sortOption]);
 
-
 if (loading) {
-    return <div>Loading...</div>
+    return <Loading/>
 }
 if (error) {
-    return <div>{error}</div>
+    return <ErrorMessage error={error} />;
 }
 if (films.length === 0) {
-    return <div>No movies found.</div>
+    return <EmptyState />;
 }
 
 return (
     <div>
-        <input 
-        value={searchTerm} 
-        onChange={(event) => {
-            setSearchTerm(event.target.value);
-        }}
-        />
-        <select
-        value={selectedDirector}
-        onChange={(event) => {
-            setSelectedDirector(event.target.value);
-        }}>
-            <option value={""}>All directors</option>
-            {
-                directors.map((director) => (
-                    <option key ={director} value={director}>{director}</option>
-                ))
-            }
-        </select>
-            
-        <select
-            value={sortOption}
-            onChange={(event) => {
-                setSortOption(event.target.value);
-            }}>
-                <option value="">Default</option>
-                <option value="title-asc">Title (A-Z)</option>
-                <option value="title-desc">Title (Z-A)</option>
-                <option value="rating-asc">Rating (Low to High)</option>
-                <option value="rating-desc">Rating (High to Low)</option>
-        </select>
+        <SearchControls
+    searchTerm={searchTerm}
+    setSearchTerm={setSearchTerm}
+    directors={directors}
+    selectedDirector={selectedDirector}
+    setSelectedDirector={setSelectedDirector}
+    sortOption={sortOption}
+    setSortOption={setSortOption}
+/>
         <MovieGrid films={sortedFilms} 
                 favorites={favorites}
                 setFavorites={setFavorites}  />

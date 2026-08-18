@@ -10,7 +10,7 @@ interface MovieGridProps {
 
 function MovieGrid({ films, favorites, setFavorites }: MovieGridProps){
     return(
-        <div>
+        <div className="movie-grid">
             {films.map((film) => (
                 <MovieCard film={film} key={film.id} favorites={favorites} setFavorites={setFavorites}/>
             ))}
